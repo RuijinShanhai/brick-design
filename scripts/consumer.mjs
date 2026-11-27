@@ -1,5 +1,5 @@
 // Isolated, packed-package consumer. Product sources are never aliased or linked.
-import {mkdirSync,copyFileSync,writeFileSync,readFileSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,copyFileSync,writeFileSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 mkdirSync('artifacts',{recursive:true});
@@ -9,12 +9,15 @@ console.log(JSON.stringify({argv:['npm','pack','--workspace','@shanhaife/brick-u
 if(packed.status!==0) {console.error(packed.stderr);process.exit(packed.status??1);}
 const pack=JSON.parse(packed.stdout)[0];
 if(pack.filename!=='shanhaife-brick-ui-0.0.0-candidate.0.tgz') throw Error('unexpected package');
-const cwd=resolve('artifacts/consumer');
-mkdirSync(cwd,{recursive:true});
+// Each execution is fresh: never reuse an installed tar or delete previous evidence.
+const cwd=mkdtempSync(resolve('artifacts/consumer-'));
 for(const file of ['consumer.tsx','consumer.test.tsx','tsconfig.json','vitest.config.ts']) copyFileSync(`tests/consumer/${file}`,`${cwd}/${file}`);
 const original=JSON.parse(readFileSync('package.json','utf8'));
 writeFileSync(`${cwd}/package.json`,JSON.stringify({name:'brick-packed-consumer',private:true,type:'module',scripts:{typecheck:'tsc -p tsconfig.json --noEmit',test:'vitest run'},dependencies:{'@shanhaife/brick-ui':`file:../${pack.filename}`,react:'19.3.1','react-dom':'19.3.1'},devDependencies:original.devDependencies},null,2));
-for(const args of [['install','--offline','--ignore-scripts','--no-audit','--no-fund'],['run','typecheck'],['test']]) {
+// Root npm ci populates tarballs, not necessarily the packuments needed by a new
+// consumer dependency solve. Resolve exact direct versions through the registry;
+// do not claim cold-cache offline support or bypass peer dependency checks.
+for(const args of [['install','--registry=https://registry.npmjs.org/','--ignore-scripts','--no-audit','--no-fund'],['run','typecheck'],['test']]) {
   const r=spawnSync('npm',args,{cwd,encoding:'utf8'});
   writeFileSync(`${cwd}/${args[0]}.stdout`,r.stdout??'');writeFileSync(`${cwd}/${args[0]}.stderr`,r.stderr??'');
   console.log(JSON.stringify({argv:['npm',...args],cwd,exit:r.status}));console.log(r.stdout);console.error(r.stderr);
@@ -22,4 +25,14 @@ for(const args of [['install','--offline','--ignore-scripts','--no-audit','--no-
 }
 const installed=JSON.parse(readFileSync(`${cwd}/node_modules/@shanhaife/brick-ui/package.json`,'utf8'));
 if(installed.version!=='0.0.0-candidate.0') throw Error('wrong installed package');
+const lock=JSON.parse(readFileSync(`${cwd}/package-lock.json`,'utf8'));
+for(const [path,p] of Object.entries(lock.packages)) {
+  if(path==='node_modules/@shanhaife/brick-ui') {
+    if(p.resolved!==`file:../${pack.filename}`||!p.integrity) throw Error('tar source/integrity drift');
+  } else if(path.startsWith('node_modules/')&&(!p.resolved?.startsWith('https://registry.npmjs.org/')||!p.integrity)) throw Error(`unexpected dependency source ${path}`);
+}
+for(const [name,version] of Object.entries({...original.devDependencies,antd:'6.7.2'})) {
+  if(lock.packages[`node_modules/${name}`]?.version!==version) throw Error(`fixed version drift ${name}`);
+}
+writeFileSync('artifacts/consumer-latest.json',JSON.stringify({cwd,tar:pack.filename,registry:'https://registry.npmjs.org/',fixedVersionsVerified:true},null,2)+'\n');
 console.log('Packed consumer passed (separate node_modules; no source alias).');

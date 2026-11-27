@@ -23,7 +23,15 @@ npm run build:site
 
 The page demonstrates real Button clicks, controlled Input, Select choice/allowClear, and Modal with Brick theme/prefix/icon/portals. It has no accounts, payments, fake business records or upstream UI copy. `tests/site.test.tsx` covers page interactions under jsdom, not visual layout; only the test's outer ConfigProvider disables CSS motion because jsdom cannot finish real CSS animations. The actual page keeps normal upstream motion. DOM tests compare native Modal structure and custom modalRender output, test type rejection of invented Modal Ref, and actually clear Select then select again.
 
-Consumer sources live in `tests/consumer/`, not temporary artifacts. `test:consumer` creates a fresh task-local tar consumer under ignored `artifacts/consumer/`, installs the real packed tar into separate node_modules with no source alias, using offline cached fixed dependencies, and checks types/DOM. Run from a fresh linked tree for reproducible clean consumption; no old artifacts are deleted. No install scripts are run. Existing baseline artifacts in the original product root remain untouched.
+Consumer sources live in `tests/consumer/`, not temporary artifacts. `test:consumer` creates a new task-local tar consumer under ignored `artifacts/consumer-<unique>/` on **every execution**, installs the real packed tar into separate node_modules with no source alias, and checks types/DOM. It resolves exact direct versions through `https://registry.npmjs.org/`, retaining peer checks and validating generated lock sources/integrities and direct versions. Network access to that registry is required on a cold cache: root `npm ci` alone does **not** promise complete metadata for a subsequent offline solve (CONSUMER-01). There is no offline-support claim and no force/legacy-peer-deps. Latest successful consumer path is recorded in `artifacts/consumer-latest.json`; install/typecheck/test logs and generated lock remain in that unique directory. No old artifacts are deleted, and no install scripts are run. Existing baseline artifacts in the original product root remain untouched.
+
+Cold-cache reproduction (choose a new, nonexistent cache path within your admitted product tree):
+
+```sh
+npm --cache "$PWD/artifacts/npm-cache-cold-unique" run test:consumer
+```
+
+Run `npm run build` first; the script packs that built library. The cache override is process-local, not a config write. An empty consumer cache is supported via normal registry access; network denial is a real failure, not silently retried as offline or fixed by bypassing peers. Dependency versions in the root lock remain unchanged; transitive consumer resolution is recorded in its generated lock for review.
 
 Optional actual browser test (no system installs):
 

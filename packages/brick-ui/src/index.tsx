@@ -9,8 +9,6 @@ import type { BaseOptionType, DefaultOptionType } from 'antd/es/select/index.js'
 
 export type { ButtonProps, InputProps, InputRef, SelectProps, RefSelectProps, ModalProps };
 export type ButtonRef = ComponentRef<typeof AntButton>;
-// AntD 6 Modal itself exposes no ref; Brick explicitly exposes its content wrapper.
-export type ModalRef = HTMLDivElement;
 
 export const Button = forwardRef<ButtonRef, ButtonProps>((props, ref) => <AntButton {...props} ref={ref} />);
 Button.displayName = 'BrickButton';
@@ -23,10 +21,10 @@ export function Select<ValueType = unknown, OptionType extends BaseOptionType | 
 ) {
   return <AntSelect<ValueType, OptionType> {...props} />;
 }
-export const Modal = forwardRef<ModalRef, ModalProps>(({ modalRender, ...props }, ref) => (
-  <AntModal {...props} modalRender={node => <div ref={ref}>{modalRender ? modalRender(node) : node}</div>} />
-));
-Modal.displayName = 'BrickModal';
+// Modal has no upstream component ref. Preserve its native render contract.
+export function Modal(props: ModalProps) {
+  return <AntModal {...props} />;
+}
 
 export type BrickProviderProps = Omit<ConfigProviderProps, 'prefixCls' | 'iconPrefixCls'>;
 export function BrickProvider(props: BrickProviderProps) {

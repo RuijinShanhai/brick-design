@@ -1,0 +1,6 @@
+import React,{useState} from 'react';
+import type {IPreviewerProps} from 'dumi';
+import {useDemo} from 'dumi';
+type Props=IPreviewerProps&{forceShowCode?:boolean;extra?:React.ReactNode;onSourceChange?:(source:Record<string,string>)=>void;onSourceTranspile?:(args:{source:Record<string,string>})=>void};
+// Local-only actions: no online sandbox/StackBlitz/Sketch export imports.
+export default function PreviewerActions(props:Props){const [show,setShow]=useState(!!(props.forceShowCode||props.defaultShowCode));const demo=useDemo(props.asset.id);const files=Object.entries(props.asset.dependencies).filter(([,value])=>value.type==='FILE');return <section><nav aria-label="Local demo actions"><button type="button" onClick={()=>setShow(!show)}>Source / 源码</button><a href={props.demoUrl} target="_blank" rel="noreferrer">Open local demo / 独立演示</a>{props.extra}<span>Online export disabled for this preview.</span></nav>{show&&files.map(([name,value],index)=><div key={name}><h4>{name}</h4>{index===0&&demo?.renderOpts?.compile?<textarea aria-label={`Edit ${name}`} defaultValue={value.value.trim()} rows={16} style={{width:'100%',fontFamily:'monospace'}} onChange={event=>{const code=event.target.value;props.onSourceChange?.({[name]:code});props.onSourceTranspile?.({source:{[name]:code}})}}/>:<pre><code>{value.value}</code></pre>}</div>)}</section>}

@@ -1,0 +1,11 @@
+{
+  "status": "source-inputs-only-not-approved-distribution-closure",
+  "objects": [
+    {"name":"antd","version":"6.7.2","source":"https://www.npmjs.com/package/antd/v/6.7.2","license":"MIT","licenseFiles":["packages/brick-ui/LICENSE.antd"],"modifications":"library bridge imports; static bundle mapping pending"},
+    {"name":"ant-design-documentation","version":"abffdbe42a6d713fe1374bccdb5e75eb32f6ee96","source":"https://github.com/ant-design/ant-design","license":"MIT","licenseFiles":["packages/site/LICENSE.upstream"],"modifications":"Brick imports, excluded remote images; original text replaces FiColumns in debug-icon; complete adopted-path index pending"},
+    {"name":"react","version":"19.3.1","source":"https://www.npmjs.com/package/react/v/19.3.1","license":"MIT","licenseFiles":["packages/site/licenses/React-MIT.txt"],"modifications":"license text retained unchanged; source used through imports"},
+    {"name":"react-dom","version":"19.3.1","source":"https://www.npmjs.com/package/react-dom/v/19.3.1","license":"MIT","licenseFiles":["packages/site/licenses/React-MIT.txt"],"modifications":"license text independently read, identical to retained React MIT text"},
+    {"name":"@ant-design/icons","version":"6.3.4","source":"https://github.com/ant-design/ant-design-icons/tree/master/packages/icons-react","license":"MIT","licenseFiles":["packages/site/licenses/Ant-Icons-MIT.txt"],"modifications":"license text retained unchanged; icon usage and SVG dependency closure pending"}
+  ],
+  "limitations": ["Installed metadata/source licenses are not proof of complete bundle membership", "Not consumed as approved distribution-closure.reviewed.json", "Remaining transitive code, data and asset licenses require actual closure review"]
+}

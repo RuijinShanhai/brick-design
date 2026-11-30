@@ -1,0 +1,13 @@
+// Author-generated notice material, never independent legal approval.
+import {readFileSync,writeFileSync,lstatSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const report=JSON.parse(readFileSync('artifacts/bundle-evidence.json','utf8'));
+assert.deepEqual(report.forbiddenModules,[]);assert.deepEqual(report.assetFindings,[]);assert.deepEqual(report.missingLicensePackages,[]);
+assert.equal(report.lockSha256,createHash('sha256').update(readFileSync('package-lock.json')).digest('hex'),'lock drift');
+const text=[readFileSync('packages/site/THIRD_PARTY_NOTICES.md','utf8'),readFileSync('packages/site/LICENSE.upstream','utf8')];
+for(const pkg of report.packages){assert(pkg.files.length,`missing ${pkg.name}`);text.push(`\n## ${pkg.name}@${pkg.version}\nInstalled root: ${pkg.path}\nDeclared license: ${JSON.stringify(pkg.license)}\nBuild-module evidence: artifacts/bundle-evidence.json\n`);if(pkg.name==='toggle-selection')text.push('Version 1.0.6 package.json declares MIT; published gitHead=466460c75ca40630d8de940490718247fce79a3e. Bundled README credits (verbatim): All credits go to [@shvaikalesh](https://github.com/shvaikalesh). Package contributor: Aleksej Shvajka, https://github.com/shvaikalesh . The complete MIT text below is supplementary text from later upstream commit 538dc4e9de40b8aee41f1e9066a4c5de3f4adc0a, not a LICENSE shipped in version 1.0.6. Its 2017 copyright is not asserted to retroactively exhaust all earlier contributions.');for(const file of pkg.files){assert(lstatSync(file.path).isFile()&&!lstatSync(file.path).isSymbolicLink(),'unsafe license');const value=readFileSync(file.path,'utf8');assert(value.trim(),'empty license');assert.equal(createHash('sha256').update(value).digest('hex'),file.sha256,'license drift');text.push(value);}}
+text.push('\nAuthor evidence only. Module graph is a conservative compilation closure, not byte-level tree-shaking proof or independent legal acceptance. caniuse-lite and stagewise are absent from the inspected module graph; build-only dependencies are not enumerated as distributed objects.');
+text.push('\n@ant-design/icons-svg 4.6.0: upstream LICENSE at npm gitHead 7f2516ac91226d2b41f93b35cb5197c8d94f7189. toggle-selection 1.0.6: npm gitHead 466460c75ca40630d8de940490718247fce79a3e declares MIT but omits LICENSE; original license was added by upstream commit 538dc4e9de40b8aee41f1e9066a4c5de3f4adc0a. Applicability of that later copyright text to 1.0.6 remains for legal review, not silently approved.');
+writeFileSync('dist/site/THIRD_PARTY_NOTICES.txt',text.join('\n\n'));
+console.log(`Retained ${report.packages.length} compilation-closure license groups; independent review pending.`);

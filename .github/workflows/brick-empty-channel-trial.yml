@@ -1,0 +1,22 @@
+name: Brick empty channel trial
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  empty:
+    if: ${{ github.repository == 'RuijinShanhai/brick-design' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Emit bounded evidence
+        shell: bash
+        env:
+          TRIAL_RUN_ID: ${{ github.run_id }}
+          TRIAL_RUN_ATTEMPT: ${{ github.run_attempt }}
+          TRIAL_SHA: ${{ github.sha }}
+          TRIAL_EVENT_NAME: ${{ github.event_name }}
+          TRIAL_RUNNER_OS: ${{ runner.os }}
+        run: |
+          printf '%s\n' 'BRICK_EMPTY_CHANNEL_TRIAL_V1'
+          printf 'run_id=%s\nrun_attempt=%s\nsha=%s\nevent_name=%s\nrunner_os=%s\n' \
+            "$TRIAL_RUN_ID" "$TRIAL_RUN_ATTEMPT" "$TRIAL_SHA" "$TRIAL_EVENT_NAME" "$TRIAL_RUNNER_OS"

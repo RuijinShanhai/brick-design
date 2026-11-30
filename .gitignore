@@ -5,3 +5,6 @@ coverage/
 .vite/
 playwright-report/
 test-results/
+packages/site/.dumi/tmp/
+packages/site/.dumi/tmp-production/
+tests/consumer/*.tgz

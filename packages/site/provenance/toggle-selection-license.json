@@ -1,0 +1,13 @@
+{
+  "status": "retained-source-evidence-not-independent-approval",
+  "versionMetadata": {"name":"toggle-selection","version":"1.0.6","license":"MIT","gitHead":"466460c75ca40630d8de940490718247fce79a3e"},
+  "metadataCommand": "npm view toggle-selection@1.0.6 name version license gitHead --json",
+  "metadataExit": 0,
+  "licenseCommitApi": "repos/sudodoki/toggle-selection/commits/538dc4e9de40b8aee41f1e9066a4c5de3f4adc0a",
+  "licenseCommitResponse": {"files":[{"additions":21,"deletions":0,"filename":"LICENSE","status":"added"}],"message":"Add LICENSE file\n\nThe package.json indicates that this project is MIT licensed but the license text was not included.","sha":"538dc4e9de40b8aee41f1e9066a4c5de3f4adc0a"},
+  "commitApiExit": 0,
+  "readmeCreditsVerbatim": "All credits go to [@shvaikalesh](https://github.com/shvaikalesh).",
+  "packageContributor": {"name":"Aleksej Shvajka","url":"https://github.com/shvaikalesh"},
+  "textPath": "packages/site/licenses/Toggle-Selection-MIT.txt",
+  "limitation": "The complete MIT text is from the later fixed commit, not shipped in 1.0.6; its 2017 copyright is not asserted to exhaust earlier contributions. Version MIT declaration is the applicable license-type basis."
+}

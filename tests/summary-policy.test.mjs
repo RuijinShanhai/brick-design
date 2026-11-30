@@ -1,0 +1,10 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { validateSummary } from '../scripts/summary-policy.mjs';
+const fixture = () => ({ files: 1, routeInputs: 1, demoReferences: 0, apiSections: 0, externalAssetReferences: 0, pending: [{source:'components/example/index.en-US.md',candidateRoute:'/components/example',language:'en-US',status:'pending'}] });
+test('preserves candidate status without claiming implementation', () => assert.equal(validateSummary(fixture()).pending[0].status, 'pending'));
+test('rejects retained frontmatter and cover', () => { const x = fixture(); x.pending[0].frontmatter = 'cover'; assert.throws(() => validateSummary(x), /whitelist/); });
+test('rejects extra root payload', () => { const x = fixture(); x.cover = 'unreviewed'; assert.throws(() => validateSummary(x), /whitelist/); });
+test('rejects truncated candidate list', () => { const x = fixture(); x.routeInputs = 2; assert.throws(() => validateSummary(x), /incomplete/); });
+test('rejects source traversal', () => { const x = fixture(); x.pending[0].source = 'docs/../private.md'; assert.throws(() => validateSummary(x), /traversal/); });
+test('rejects invented completed status', () => { const x = fixture(); x.pending[0].status = 'accepted'; assert.throws(() => validateSummary(x), /unknown route status/); });

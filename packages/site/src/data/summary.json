@@ -1,0 +1,17 @@
+{
+  "files": 8,
+  "routeInputs": 8,
+  "demoReferences": 32,
+  "apiSections": 2,
+  "externalAssetReferences": 0,
+  "pending": [
+    {"source":"components/button/index.en-US.md","candidateRoute":"/components/button","language":"en-US","status":"implemented"},
+    {"source":"components/button/index.zh-CN.md","candidateRoute":"/components/button-cn","language":"zh-CN","status":"implemented"},
+    {"source":"components/overview/index.en-US.md","candidateRoute":"/components/overview","language":"en-US","status":"implemented"},
+    {"source":"components/overview/index.zh-CN.md","candidateRoute":"/components/overview-cn","language":"zh-CN","status":"implemented"},
+    {"source":"docs/react/introduce.en-US.md","candidateRoute":"/docs/react/introduce","language":"en-US","status":"implemented"},
+    {"source":"docs/react/introduce.zh-CN.md","candidateRoute":"/docs/react/introduce-cn","language":"zh-CN","status":"implemented"},
+    {"source":"docs/coverage.en-US.md","candidateRoute":"/docs/coverage","language":"en-US","status":"implemented"},
+    {"source":"docs/coverage.zh-CN.md","candidateRoute":"/docs/coverage-cn","language":"zh-CN","status":"implemented"}
+  ]
+}

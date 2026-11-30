@@ -1,0 +1,13 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { collectNotices } from '../scripts/notice-policy.mjs';
+const copyright = 'Copyright Synthetic Fixture';
+const fixture = () => ({ schemaVersion: 1, reviewStatus: 'approved', sourceCommit: '1'.repeat(40), lockSha256: '2'.repeat(64), buildOnly: [], distributed: [{name:'synthetic-only',version:'1.0.0',source:'synthetic fixture',copyright,license:'fixture-only',modifications:'none in fixture',evidence:'synthetic unit case; not real bundle approval',licenseFiles:['packages/fixture/LICENSE'],retainedAt:'THIRD_PARTY_NOTICES.txt'}] });
+test('retains supplied reviewed fixture text', () => assert.match(collectNotices(fixture(), () => copyright), /Copyright Synthetic Fixture/));
+test('rejects unreviewed closure', () => { const x = fixture(); x.reviewStatus = 'pending'; assert.throws(() => collectNotices(x, () => copyright), /not reviewed/); });
+test('rejects missing license mapping', () => { const x = fixture(); x.distributed[0].licenseFiles = []; assert.throws(() => collectNotices(x, () => copyright), /missing license/); });
+test('propagates missing license read', () => assert.throws(() => collectNotices(fixture(), () => { throw Error('ENOENT synthetic'); }), /ENOENT/));
+test('rejects empty license', () => assert.throws(() => collectNotices(fixture(), () => ''), /empty license/));
+test('rejects missing original copyright', () => assert.throws(() => collectNotices(fixture(), () => 'generic license only'), /copyright missing/));
+test('rejects traversal', () => { const x = fixture(); x.distributed[0].licenseFiles = ['packages/../secret']; assert.throws(() => collectNotices(x, () => copyright), /unsafe license path/); });
+test('rejects unknown distribution closure', () => { const x = fixture(); x.distributed = []; assert.throws(() => collectNotices(x, () => copyright), /empty distributed/); });

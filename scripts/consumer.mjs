@@ -1,7 +1,41 @@
 // Isolated, packed-package consumer. Product sources are never aliased or linked.
+// Locked replacement entry. Legacy dynamic installation below is unreachable.
+// Keep historical assertions/implementation visible; never fall through to install.
+const fixtureLock = JSON.parse(readFileSync('tests/consumer/package-lock.json','utf8'));
+if (!fixtureLock.packages['node_modules/@shanhaife/brick-ui']?.integrity) throw Error('consumer tar integrity missing');
+for (const [entry, metadata] of Object.entries(fixtureLock.packages)) {
+  if (!entry.startsWith('node_modules/')) continue;
+  if (entry === 'node_modules/@shanhaife/brick-ui') {
+    if (metadata.resolved !== 'file:shanhaife-brick-ui-0.0.0-candidate.0.tgz') throw Error('consumer tar source drift');
+  } else if (!metadata.resolved?.startsWith('https://registry.npmjs.org/') || !metadata.integrity) throw Error('consumer dependency source drift');
+}
+for (const [directory, args] of [
+  ['.', ['pack','--workspace','@shanhaife/brick-ui','--pack-destination','tests/consumer','--ignore-scripts','--json']],
+  ['tests/consumer', ['ci','--ignore-scripts','--no-audit','--no-fund']],
+  ['tests/consumer', ['run','typecheck']],
+  ['tests/consumer', ['test']],
+]) {
+  const packing = args[0] === 'pack';
+  const execution = spawnSync('npm',args,{cwd:resolve(directory),...(packing?{encoding:'utf8'}:{stdio:'inherit'})});
+  if (execution.status !== 0) process.exit(execution.status ?? 1);
+  if (packing) {
+    const modes = spawnSync('python3',['-I','-B','-S','tests/pack-modes.test.py'],{stdio:'inherit'});
+    if (modes.status !== 0) process.exit(modes.status ?? 1);
+    const actual = JSON.parse(execution.stdout)[0];
+    console.log(JSON.stringify(actual));
+    const normalized = spawnSync('python3',['-I','-B','-S','scripts/normalize-pack.py'],{stdio:'inherit'});
+    if (normalized.status !== 0) process.exit(normalized.status ?? 1);
+    const integrity = 'sha512-' + createHash('sha512').update(readFileSync('tests/consumer/shanhaife-brick-ui-0.0.0-candidate.0.tgz')).digest('base64');
+    console.log(JSON.stringify({canonicalPackIntegrity:integrity,policy:'ordinary members 0644, fixed metadata; generated npm tar only'}));
+    if (integrity !== fixtureLock.packages['node_modules/@shanhaife/brick-ui'].integrity) throw Error('packed source SRI differs from consumer lock; do not test cached old tar');
+  }
+}
+console.log('Locked packed consumer typecheck and original interaction assertion passed.');
+process.exit(0);
 import {mkdirSync,mkdtempSync,copyFileSync,writeFileSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 mkdirSync('artifacts',{recursive:true});
 const packed=spawnSync('npm',['pack','--workspace','@shanhaife/brick-ui','--pack-destination','artifacts','--ignore-scripts','--json'],{encoding:'utf8'});
 writeFileSync('artifacts/pack.json',packed.stdout??'');writeFileSync('artifacts/pack.stderr',packed.stderr??'');

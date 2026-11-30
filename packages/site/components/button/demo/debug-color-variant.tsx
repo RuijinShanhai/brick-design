@@ -1,0 +1,9 @@
+import React from 'react';
+import {Button,ConfigProvider,Flex} from '@shanhaife/brick-ui';
+import type {ThemeConfig} from '@shanhaife/brick-ui';
+import {createStaticStyles} from 'antd-style';
+const spec=createStaticStyles(({css})=>({primary:css`background:#5794f7;border-color:blue;color:wheat;`,default:css`border-color:gray;background:#f5f5f5;color:#313030;`,dashed:css`border-color:gray;background:#f5f5f5;color:#313030;`,text:css`color:gray;`,link:css`color:blue;`}));
+// Adapt namespace selectors with the Brick bridge; retain specificity regression.
+const original=createStaticStyles(({css})=>({wrapper:css`.brick-btn-primary{color:#ec5b56;}.brick-btn-default{color:orange;}.brick-btn-dashed{color:#3976f6;}.brick-btn-text{color:green;}.brick-btn-link{color:#0e98aa;}`}));
+const theme:ThemeConfig={components:{Button:{defaultHoverBg:'orange',defaultActiveBg:'blue',primaryColor:'pink',dangerColor:'green'}}};
+export default function Demo(){return <Flex vertical gap="small"><Flex gap="small"><ConfigProvider theme={{token:{colorLink:'#FF0000'}}}><Button type="link">Link Button</Button></ConfigProvider><Button type="link">Link Button</Button></Flex><Flex gap="small" wrap>{(['primary','default','dashed','text','link'] as const).map(type=><Button key={type} type={type} className={spec[type]}>{type} Button</Button>)}</Flex><Flex gap="small" wrap className={original.wrapper}>{(['primary','default','dashed','text','link'] as const).map(type=><Button key={type} type={type}>{type} Button</Button>)}</Flex><Flex gap="small" wrap><ConfigProvider theme={theme}><Button type="primary" variant="solid">Primary</Button><Button color="primary" variant="solid">Solid primary</Button><Button color="danger" variant="solid">Solid danger</Button><Button type="default">Default</Button><Button variant="outlined">Outlined</Button><Button type="dashed">Dashed</Button></ConfigProvider></Flex></Flex>}

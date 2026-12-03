@@ -57,7 +57,7 @@ Button represents an operation. Primary, default, dashed, text and link styles c
 | ~~iconPosition~~ | Deprecated; use iconPlacement | start / end | start | 5.17.0 | no |
 | loading | Loading state, optional delay or icon | boolean or object | false | icon 5.23.0 | no |
 | loadingIcon | Global loading icon | ReactNode | LoadingOutlined | 6.3.0 | yes |
-| onClick | Click callback | (event: React.MouseEvent<HTMLElement>) => void | - | | no |
+| onClick | Click callback | `(event: React.MouseEvent<HTMLElement>) => void` | - | | no |
 | shape | Button shape | default / circle / round | default | 5.27.0 | no |
 | size | Button size | large / medium / small | medium | | no |
 | styles | Semantic CSS, object or callback | Record<SemanticDOM, CSSProperties> or function | - | 6.0.0 | 6.0.0 |

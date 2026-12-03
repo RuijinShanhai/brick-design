@@ -58,7 +58,7 @@ group:
 | ~~iconPosition~~ | 已废弃，改用iconPlacement | start / end | start | 5.17.0 | 否 |
 | loading | 加载状态，可配delay和icon | boolean或对象 | false | icon 5.23.0 | 否 |
 | loadingIcon | 全局加载图标 | ReactNode | LoadingOutlined | 6.3.0 | 是 |
-| onClick | 点击回调 | (event: React.MouseEvent<HTMLElement>) => void | - | | 否 |
+| onClick | 点击回调 | `(event: React.MouseEvent<HTMLElement>) => void` | - | | 否 |
 | shape | 形状 | default / circle / round | default | 5.27.0 | 否 |
 | size | 尺寸 | large / medium / small | medium | | 否 |
 | styles | 语义结构样式，支持对象或函数 | Record<SemanticDOM, CSSProperties>或函数 | - | 6.0.0 | 6.0.0 |
